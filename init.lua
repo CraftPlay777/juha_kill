@@ -3,33 +3,33 @@
 
 -- Privilegio necesario para matar a otros
 minetest.register_privilege("kill", {
-    description = "Permite usar /kill all, /kill {jugador} y /kill {jugadores}",
+    description = "Allows using /kill all, /kill {player} and /kill {players}",
     give_to_singleplayer = false,
 })
 
 minetest.register_chatcommand("kill", {
-    params = "<all | me | jugador | jugador1, jugador2, ...>",
-    description = "Mata entidades o jugadores según el parámetro dado",
+    params = "<all | me | player | player1, player2, ...>",
+    description = "Kill entities or players according to the given parameter",
     func = function(name, param)
         param = param:match("^%s*(.-)%s*$") -- quitar espacios
 
         if param == "" then
-            return false, "Uso: /kill all | me | jugador | jugador1, jugador2, ..."
+            return false, "Usage: /kill all | me | player | player1, player2, ..."
         end
 
         -- /kill me: cualquiera puede usarlo
         if param == "me" then
             local caller = minetest.get_player_by_name(name)
             if not caller then
-                return false, "No se encontró al jugador ejecutor."
+                return false, "Could not find the executing player."
             end
             caller:set_hp(0)
-            return true, "Te has matado."
+            return true, "You killed yourself."
         end
 
         -- El resto requiere privilegio kill
         if not minetest.check_player_privs(name, { kill = true }) then
-            return false, "Necesitas el privilegio 'kill' para este comando."
+            return false, "You need the 'kill' privilege to use this command."
         end
 
         -- /kill all: mata jugadores (menos el ejecutor) y entidades
@@ -60,7 +60,7 @@ minetest.register_chatcommand("kill", {
                 end
             end
 
-            return true, count .. " entidades/jugadores eliminados."
+            return true, count .. " entities/players eliminated."
         end
 
         -- /kill jugador o /kill jugador1, jugador2, ...
@@ -73,10 +73,10 @@ minetest.register_chatcommand("kill", {
         end
 
         if #objetivos == 0 then
-            return false, "No se especificaron jugadores."
+            return false, "No players specified."
         end
 
-        local matados   = {}
+        local matados        = {}
         local no_encontrados = {}
 
         for _, objetivo in ipairs(objetivos) do
@@ -91,10 +91,10 @@ minetest.register_chatcommand("kill", {
 
         local msg = ""
         if #matados > 0 then
-            msg = msg .. "Mataste a: " .. table.concat(matados, ", ") .. ". "
+            msg = msg .. "Killed: " .. table.concat(matados, ", ") .. ". "
         end
         if #no_encontrados > 0 then
-            msg = msg .. "No encontrados: " .. table.concat(no_encontrados, ", ") .. "."
+            msg = msg .. "Not found: " .. table.concat(no_encontrados, ", ") .. "."
         end
 
         return true, msg
